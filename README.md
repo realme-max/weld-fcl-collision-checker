@@ -1,121 +1,170 @@
 # weld_fcl_project
 
-本项目是机器人焊接场景下 FCL 碰撞检测模块的独立验证工程。当前使用 FCL 原生 C++ 接口，目标是为后续焊枪轨迹碰撞检测、轨迹修正和焊接系统集成打基础。
-
-当前阶段是 Step 3：JSON 配置化 + trajectory 逐点碰撞检测 + `collision_report.json` 输出。
+本项目是机器人焊接场景下 FCL 碰撞检测模块的独立验证工程。当前使用 FCL 原生 C++ 接口，为后续焊枪 trajectory 碰撞检测、CAD mesh 接入和 Qt/C++ 主项目集成打基础。
 
 ## 当前阶段
 
-- Step 1：最小 FCL demo，验证 C++17 + CMake + FCL 原生 API 可编译、可运行。
-- Step 2：封装 `FclCollisionChecker`，把 FCL 细节从 `main.cpp` 移到独立模块。
-- Step 3：读取 JSON 配置，按 trajectory 逐点执行 `collide()` / `distance()`，输出检测报告。
+- Step 1：FCL 最小 demo。
+- Step 2：`FclCollisionChecker` 封装。
+- Step 3：JSON trajectory 检测。
+- Step 4：命令行工具工程化增强。
+- Step 5：CAD mesh / STL / OBJ 支持。
 
-本项目当前不使用 Python、ROS、MoveIt、Qt、PCL，不读取真实 CAD / STL / OBJ，不引入 Assimp，不做轨迹规划，不控制真实机器人，也不发送任何机器人运动指令。
+Step 5 支持 primitive + mesh 混合场景，但仍不接入 Qt、PCL、ROS、MoveIt，不做轨迹规划，不控制真实机器人，不做 CAD 自动配准，也不做点云转 mesh。
 
-## Step 3 输入文件
+## Step 5 新增能力
 
-默认输入文件位于 `config/`：
+- `scene_objects.json` 支持 `type="mesh"`。
+- 支持 STL / OBJ mesh 障碍物。
+- 新增 `MeshLoader`，将 mesh 转为 FCL `BVHModel`。
+- 支持 primitive + mesh 混合碰撞检测。
+- 新增 mesh 示例：`models/sample_workpiece.stl`。
+- 新增 mesh 样例配置：`config/samples/mesh`。
+- 新增 Step 5 smoke test：`scripts/run_step5_smoke.ps1`。
+- 报告 metadata 增加 `mesh_supported`、`mesh_loader`、`supported_mesh_formats`。
 
-- `config/tool_model.json`：焊枪简化模型。当前支持 `type = "cylinder"`。
-- `config/trajectory.json`：焊枪 TCP 轨迹点。
-- `config/scene_objects.json`：场景障碍物。当前支持 primitive：`box`、`sphere`、`cylinder`。
-
-`tool_model.json` 中的 `tcp_offset` 表示工具几何体中心相对 TCP 的偏移。程序会计算：
-
-```text
-tool_geometry_pose = tcp_pose * tcp_offset
-```
-
-当前 demo 已支持 x/y/z 平移和 rx/ry/rz 欧拉角字段；默认样例主要验证平移场景。
-
-## Step 3 输出文件
-
-默认输出文件：
+## CAD 到 FCL 的转换路线
 
 ```text
-output/collision_report.json
+CAD 原始数模
+-> 导出 STL / OBJ
+-> MeshLoader 读取 mesh
+-> 提取 vertices + triangles
+-> 构建 FCL BVHModel
+-> 创建 CollisionObject
+-> collide / distance
 ```
 
-报告包含：
+当前推荐统一使用 mm 作为单位。如果 CAD 导出单位不是 mm，请在 `scene_objects.json` 中通过 `scale` 显式换算。
 
-- `safe`
-- `safety_margin`
-- `global_min_distance`
-- `first_collision_index`
-- `summary`
-- `results`
+## Assimp 说明
 
-每个 trajectory 点的结果包含：
+CMake 会优先查找 Assimp：
 
-- `point_index`
-- `tool_position`
-- `collision`
-- `collided_object`
-- `nearest_object`
-- `min_distance`
-- `safety_status`
+```cmake
+find_package(assimp CONFIG QUIET)
+find_package(assimp QUIET)
+```
 
-## safety_status 规则
+如果安装了 Assimp，请把它的安装前缀加入 `CMAKE_PREFIX_PATH`，或使用 vcpkg toolchain。找不到 Assimp 时，项目会给出清楚 warning，并使用内置 ASCII STL / OBJ fallback 跑通本项目示例。
 
-- `collision`：发生碰撞。
-- `warning`：未碰撞，但 `min_distance < safety_margin`。
-- `safe`：未碰撞，且 `min_distance >= safety_margin`。
+### vcpkg Assimp 验证记录
 
-默认 `safety_margin = 5.0`。默认样例覆盖 safe、warning、collision 三类结果。
+本机已通过 vcpkg 安装 Assimp，并验证 Step 5 能使用 Assimp loader。
 
-## 编译方式
+- vcpkg 路径：`C:\Users\wlj\vcpkg`
+- CMake toolchain：`C:\Users\wlj\vcpkg\scripts\buildsystems\vcpkg.cmake`
+- 验证构建目录：`build_step5_vcpkg`
+- 输出报告：`output/smoke_mesh_assimp_report.json`
 
-本机 FCL 当前没有注册到全局 CMake 查找路径，因此需要通过 `CMAKE_PREFIX_PATH` 指向本项目已有依赖安装目录：
+验证命令：
 
 ```powershell
-cmake -S . -B build_step3 -DCMAKE_PREFIX_PATH="E:\weld_fcl_project\deps\install"
-cmake --build build_step3 --config Release
+cmake -S . -B build_step5_vcpkg `
+  -DCMAKE_TOOLCHAIN_FILE="C:\Users\wlj\vcpkg\scripts\buildsystems\vcpkg.cmake" `
+  -DCMAKE_PREFIX_PATH="E:\weld_fcl_project\deps\install"
+
+cmake --build build_step5_vcpkg --config Release
+
+.\build_step5_vcpkg\Release\fcl_step5_demo.exe `
+  --tool config/samples/mesh/tool_model.json `
+  --trajectory config/samples/mesh/trajectory.json `
+  --scene config/samples/mesh/scene_objects.json `
+  --safety-margin 5.0 `
+  --output output/smoke_mesh_assimp_report.json `
+  --verbose
 ```
 
-CMake 会优先 `find_package(nlohmann_json)`，找不到时通过 `FetchContent` 获取 nlohmann/json。
-
-Windows 下如果通过 `CMAKE_PREFIX_PATH` 指定了本地依赖安装目录，当前 CMake 会尝试把该目录 `bin` 下的 DLL 复制到可执行文件同目录。
-
-## 运行方式
-
-```powershell
-.\build_step3\Release\fcl_step3_demo.exe
-```
-
-也可以手动指定输入输出：
-
-```powershell
-.\build_step3\Release\fcl_step3_demo.exe `
-  config\tool_model.json `
-  config\trajectory.json `
-  config\scene_objects.json `
-  output\collision_report.json `
-  5.0
-```
-
-示例控制台输出：
+关键输出：
 
 ```text
-Step 3: JSON trajectory collision check
-total_points = 4
-safe_points = 2
-warning_points = 1
+loader=assimp
 collision_points = 1
-global_min_distance = 4.000
-first_collision_index = 2
-report written to output/collision_report.json
+first_collision_index = 1
 ```
+
+## scene_objects.json mesh 示例
+
+```json
+{
+  "name": "workpiece_mesh",
+  "type": "mesh",
+  "mesh_path": "models/sample_workpiece.stl",
+  "pose": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0,
+    "rx": 0.0,
+    "ry": 0.0,
+    "rz": 0.0
+  },
+  "unit": "mm",
+  "scale": 1.0,
+  "enabled": true
+}
+```
+
+规则：
+
+- `enabled=false`：跳过。
+- `enabled=true`：必须读取 `mesh_path`。
+- `mesh_path` 必须存在。
+- 后缀必须是 `.stl` 或 `.obj`。
+- `scale` 必须 `> 0`。
+- primitive 类型仍支持 `box`、`sphere`、`cylinder`。
+
+## 编译与默认运行
+
+```powershell
+cmake -S . -B build_step5 -DCMAKE_PREFIX_PATH="E:\weld_fcl_project\deps\install"
+cmake --build build_step5 --config Release
+.\build_step5\Release\fcl_step5_demo.exe
+```
+
+默认输入仍是：
+
+- `config/tool_model.json`
+- `config/trajectory.json`
+- `config/scene_objects.json`
+
+默认输出：
+
+- `output/collision_report.json`
+
+## Mesh 样例运行
+
+```powershell
+.\build_step5\Release\fcl_step5_demo.exe `
+  --tool config/samples/mesh/tool_model.json `
+  --trajectory config/samples/mesh/trajectory.json `
+  --scene config/samples/mesh/scene_objects.json `
+  --safety-margin 5.0 `
+  --output output/smoke_mesh_report.json `
+  --verbose
+```
+
+## Smoke Test
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\run_step5_smoke.ps1
+```
+
+脚本会配置、编译，验证 Step 4 的 primitive safe / warning / collision 样例仍然可用，并运行 mesh 样例。
 
 ## 当前限制
 
-- 当前只支持 primitive：`box`、`sphere`、`cylinder`。
-- `mesh` 配置字段已预留；`enabled=false` 时跳过，`enabled=true` 时输出 warning 并跳过。
-- 当前不解析 STL / OBJ。
-- 当前不引入 Assimp。
-- 当前不做轨迹规划。
-- 当前不接入机器人控制。
+- 支持 STL / OBJ；不直接读取 STEP / IGES / SolidWorks / UG 原始 CAD。
+- 找不到 Assimp 时使用内置 ASCII STL / OBJ fallback；本机 vcpkg Assimp 已验证可输出 `loader=assimp`。
+- 不做 CAD 自动配准。
+- 不做点云转 mesh。
+- 不接入 Qt / PCL / ROS / MoveIt。
+- 不做轨迹规划。
+- 不控制真实机器人。
 
-## 后续 Step 4 / Step 5 计划
+## Step 6 计划
 
-- Step 4：增强 primitive 场景能力，支持更丰富的障碍物组织、结果统计和测试样例。
-- Step 5：接入 CAD mesh / STL / OBJ，考虑 Assimp + FCL `BVHModel`，并为 Qt / C++ 主项目集成准备接口。
+- 坐标系与单位一致性增强。
+- CAD mesh 位姿校验。
+- mm / m scale 检查。
+- 模型 bounding box 摘要。
+- 与焊接主流程对接。

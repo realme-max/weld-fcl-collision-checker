@@ -1,0 +1,29 @@
+[
+  {
+    "name": "workpiece_mesh",
+    "type": "mesh",
+    "mesh_path": "models/sample_workpiece.stl",
+    "pose": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 0.0,
+      "rx": 0.0,
+      "ry": 0.0,
+      "rz": 0.0
+    },
+    "unit": "mm",
+    "scale": 1.0,
+    "enabled": true
+  },
+  {
+    "name": "reference_sphere",
+    "type": "sphere",
+    "radius": 10.0,
+    "pose": {
+      "x": 180.0,
+      "y": 60.0,
+      "z": 40.0
+    },
+    "enabled": true
+  }
+]

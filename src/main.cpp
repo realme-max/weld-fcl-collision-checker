@@ -1,4 +1,6 @@
+#include "cli_options.h"
 #include "collision_checker.h"
+#include "config_validator.h"
 #include "json_io.h"
 
 #include <exception>
@@ -7,17 +9,6 @@
 #include <string>
 
 namespace {
-
-void printUsage(const char* program) {
-    std::cout << "Usage:\n"
-              << "  " << program << " [tool_model.json] [trajectory.json] [scene_objects.json] [collision_report.json] [safety_margin]\n\n"
-              << "Defaults:\n"
-              << "  tool_model:    config/tool_model.json\n"
-              << "  trajectory:    config/trajectory.json\n"
-              << "  scene_objects: config/scene_objects.json\n"
-              << "  report:        output/collision_report.json\n"
-              << "  safety_margin: 5.0\n";
-}
 
 void printSummary(const CollisionReport& report, const std::string& report_path) {
     std::cout << "total_points = " << report.summary.total_points << '\n'
@@ -29,38 +20,52 @@ void printSummary(const CollisionReport& report, const std::string& report_path)
               << "report written to " << report_path << '\n';
 }
 
+void printVerboseResults(const CollisionReport& report) {
+    for (const auto& result : report.results) {
+        std::cout << "point[" << result.point_index << "] "
+                  << "status=" << result.safety_status
+                  << ", collision=" << (result.collision ? "true" : "false")
+                  << ", min_distance=" << result.min_distance
+                  << ", nearest_object=" << result.nearest_object
+                  << ", collided_object=" << result.collided_object << '\n';
+    }
+}
+
 }  // namespace
 
 int main(int argc, char** argv) {
     std::cout << std::boolalpha << std::fixed << std::setprecision(3);
 
-    if (argc > 1 && std::string(argv[1]) == "--help") {
-        printUsage(argv[0]);
-        return 0;
-    }
-
-    const std::string tool_model_path = argc > 1 ? argv[1] : "config/tool_model.json";
-    const std::string trajectory_path = argc > 2 ? argv[2] : "config/trajectory.json";
-    const std::string scene_objects_path = argc > 3 ? argv[3] : "config/scene_objects.json";
-    const std::string report_path = argc > 4 ? argv[4] : "output/collision_report.json";
-    const double safety_margin = argc > 5 ? std::stod(argv[5]) : 5.0;
-
     try {
-        std::cout << "Step 3: JSON trajectory collision check\n";
+        const auto options = parseCliOptions(argc, argv);
+        if (options.help) {
+            printCliHelp(argv[0]);
+            return 0;
+        }
 
-        const auto tool_model = readToolModelConfig(tool_model_path);
-        const auto trajectory = readTrajectory(trajectory_path);
-        const auto scene_objects = readSceneObjects(scene_objects_path);
+        std::cout << "Step 5: primitive + mesh trajectory collision checker\n";
+
+        const auto tool_model = readToolModelConfig(options.tool_path);
+        const auto trajectory = readTrajectory(options.trajectory_path);
+        const auto scene_objects = readSceneObjects(options.scene_path);
+        validateRuntimeConfig(tool_model, trajectory, scene_objects, options.safety_margin);
 
         const FclCollisionChecker checker;
-        const auto report = checker.checkTrajectory(tool_model, trajectory, scene_objects, safety_margin);
-        writeCollisionReport(report_path, report);
+        auto report = checker.checkTrajectory(tool_model, trajectory, scene_objects, options.safety_margin, options.verbose);
+        report.metadata.tool_config = options.tool_path;
+        report.metadata.trajectory_config = options.trajectory_path;
+        report.metadata.scene_config = options.scene_path;
 
-        printSummary(report, report_path);
+        writeCollisionReport(options.output_path, report);
+
+        printSummary(report, options.output_path);
+        if (options.verbose) {
+            printVerboseResults(report);
+        }
         return 0;
     } catch (const std::exception& ex) {
         std::cerr << "Error: " << ex.what() << '\n';
-        printUsage(argv[0]);
+        printCliHelp(argv[0]);
         return 1;
     }
 }

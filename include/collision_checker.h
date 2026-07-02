@@ -22,5 +22,6 @@ public:
         const ToolModelConfig& tool_model,
         const std::vector<TrajectoryPoint>& trajectory,
         const std::vector<SceneObjectConfig>& scene_objects,
-        double safety_margin) const;
+        double safety_margin,
+        bool verbose = false) const;
 };

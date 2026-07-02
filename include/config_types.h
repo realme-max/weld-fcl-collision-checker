@@ -64,7 +64,20 @@ struct CollisionSummary {
     int collision_points{0};
 };
 
+struct ReportMetadata {
+    std::string project{"weld_fcl_project"};
+    std::string step{"Step 5"};
+    std::string tool_config;
+    std::string trajectory_config;
+    std::string scene_config;
+    bool primitive_only{false};
+    bool mesh_supported{true};
+    std::string mesh_loader{"assimp"};
+    std::vector<std::string> supported_mesh_formats{"stl", "obj"};
+};
+
 struct CollisionReport {
+    ReportMetadata metadata;
     bool safe{true};
     double safety_margin{5.0};
     double global_min_distance{0.0};

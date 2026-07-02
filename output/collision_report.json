@@ -1,6 +1,20 @@
 {
     "first_collision_index": 2,
     "global_min_distance": 4.000000000904632,
+    "metadata": {
+        "mesh_loader": "builtin_ascii_fallback",
+        "mesh_supported": true,
+        "primitive_only": false,
+        "project": "weld_fcl_project",
+        "scene_config": "config/scene_objects.json",
+        "step": "Step 5",
+        "supported_mesh_formats": [
+            "stl",
+            "obj"
+        ],
+        "tool_config": "config/tool_model.json",
+        "trajectory_config": "config/trajectory.json"
+    },
     "results": [
         {
             "collided_object": "",

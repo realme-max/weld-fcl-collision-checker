@@ -1,0 +1,54 @@
+{
+    "first_collision_index": -1,
+    "global_min_distance": 122.00000000000001,
+    "metadata": {
+        "mesh_loader": "builtin_ascii_fallback",
+        "mesh_supported": true,
+        "primitive_only": false,
+        "project": "weld_fcl_project",
+        "scene_config": "config/samples/safe/scene_objects.json",
+        "step": "Step 5",
+        "supported_mesh_formats": [
+            "stl",
+            "obj"
+        ],
+        "tool_config": "config/samples/safe/tool_model.json",
+        "trajectory_config": "config/samples/safe/trajectory.json"
+    },
+    "results": [
+        {
+            "collided_object": "",
+            "collision": false,
+            "min_distance": 162.0,
+            "nearest_object": "workpiece_box",
+            "point_index": 0,
+            "safety_status": "safe",
+            "tool_position": [
+                -100.0,
+                0.0,
+                40.0
+            ]
+        },
+        {
+            "collided_object": "",
+            "collision": false,
+            "min_distance": 122.00000000000001,
+            "nearest_object": "workpiece_box",
+            "point_index": 1,
+            "safety_status": "safe",
+            "tool_position": [
+                -60.0,
+                0.0,
+                40.0
+            ]
+        }
+    ],
+    "safe": true,
+    "safety_margin": 5.0,
+    "summary": {
+        "collision_points": 0,
+        "safe_points": 2,
+        "total_points": 2,
+        "warning_points": 0
+    }
+}

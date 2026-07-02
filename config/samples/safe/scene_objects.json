@@ -1,0 +1,13 @@
+[
+  {
+    "name": "workpiece_box",
+    "type": "box",
+    "size": [20.0, 80.0, 40.0],
+    "pose": {
+      "x": 80.0,
+      "y": 0.0,
+      "z": 40.0
+    },
+    "enabled": true
+  }
+]
