@@ -1,0 +1,14 @@
+{
+  "name": "welding_torch",
+  "type": "cylinder",
+  "radius": 8.0,
+  "length": 120.0,
+  "tcp_offset": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": -60.0,
+    "rx": 0.0,
+    "ry": 0.0,
+    "rz": 0.0
+  }
+}

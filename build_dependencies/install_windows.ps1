@@ -12,6 +12,7 @@ It downloads, builds, installs:
 #>
 
 # Remember starting location for future usage
+$ErrorActionPreference = "Stop"
 $base_dir = Get-Location
 
 # Create a directory that encapsulates all dependencies
@@ -33,6 +34,7 @@ tar -zxf "eigen-$eigen_ver.tar.gz"
 Set-Location "eigen-$eigen_ver"
 
 cmake -B build `
+    -D CMAKE_POLICY_VERSION_MINIMUM=3.5 `
     -D CMAKE_BUILD_TYPE=Release `
     -G $generator `
     -D BUILD_SHARED_LIBS=ON `
@@ -49,6 +51,7 @@ git clone --depth 1 --branch v2.1 https://github.com/danfis/libccd
 Set-Location libccd
 
 cmake -B build `
+    -D CMAKE_POLICY_VERSION_MINIMUM=3.5 `
     -D CMAKE_BUILD_TYPE=Release `
     -G $generator `
     -D BUILD_SHARED_LIBS=ON `
@@ -66,6 +69,7 @@ git clone --depth 1 --branch v1.9.8 https://github.com/OctoMap/octomap
 Set-Location octomap
 
 cmake -B build `
+    -D CMAKE_POLICY_VERSION_MINIMUM=3.5 `
     -D CMAKE_PREFIX_PATH=$install_dir `
     -D CMAKE_BUILD_TYPE=Release `
     -G $generator `
@@ -73,7 +77,6 @@ cmake -B build `
     -D CMAKE_INSTALL_PREFIX=$install_dir `
     -D BUILD_OCTOVIS_SUBPROJECT=OFF `
     -D BUILD_DYNAMICETD3D_SUBPROJECT=OFF
-cmake --build build --config Release
 cmake --build build --config Release --target install
 
 Set-Location ..
@@ -85,9 +88,11 @@ git clone --depth 1 --branch v0.7.0 https://github.com/ambi-robotics/fcl.git
 Set-Location fcl
 
 cmake -B build `
+    -D CMAKE_POLICY_VERSION_MINIMUM=3.5 `
     -D CMAKE_PREFIX_PATH=$install_dir `
     -D CMAKE_BUILD_TYPE=Release `
     -G $generator `
+    -D BUILD_TESTING=OFF `
     -D CMAKE_INSTALL_PREFIX=$install_dir
 
 cmake --build build --config Release --target install

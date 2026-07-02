@@ -1,0 +1,28 @@
+[
+  {
+    "name": "workpiece",
+    "type": "box",
+    "size": [200, 100, 20],
+    "pose": {
+      "x": 0,
+      "y": 0,
+      "z": 0,
+      "rx": 0,
+      "ry": 0,
+      "rz": 0
+    }
+  },
+  {
+    "name": "fixture_left",
+    "type": "box",
+    "size": [20, 80, 80],
+    "pose": {
+      "x": 45,
+      "y": -60,
+      "z": 40,
+      "rx": 0,
+      "ry": 0,
+      "rz": 0
+    }
+  }
+]

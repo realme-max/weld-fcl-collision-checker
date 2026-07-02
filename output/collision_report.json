@@ -1,0 +1,66 @@
+{
+    "first_collision_index": 2,
+    "global_min_distance": 4.000000000904632,
+    "results": [
+        {
+            "collided_object": "",
+            "collision": false,
+            "min_distance": 62.00000000000001,
+            "nearest_object": "workpiece_box",
+            "point_index": 0,
+            "safety_status": "safe",
+            "tool_position": [
+                0.0,
+                0.0,
+                40.0
+            ]
+        },
+        {
+            "collided_object": "",
+            "collision": false,
+            "min_distance": 4.000000000904632,
+            "nearest_object": "workpiece_box",
+            "point_index": 1,
+            "safety_status": "warning",
+            "tool_position": [
+                58.0,
+                0.0,
+                40.0
+            ]
+        },
+        {
+            "collided_object": "workpiece_box",
+            "collision": true,
+            "min_distance": 0.0,
+            "nearest_object": "workpiece_box",
+            "point_index": 2,
+            "safety_status": "collision",
+            "tool_position": [
+                80.0,
+                0.0,
+                40.0
+            ]
+        },
+        {
+            "collided_object": "",
+            "collision": false,
+            "min_distance": 52.000132150024264,
+            "nearest_object": "workpiece_box",
+            "point_index": 3,
+            "safety_status": "safe",
+            "tool_position": [
+                150.0,
+                0.0,
+                40.0
+            ]
+        }
+    ],
+    "safe": false,
+    "safety_margin": 5.0,
+    "summary": {
+        "collision_points": 1,
+        "safe_points": 2,
+        "total_points": 4,
+        "warning_points": 1
+    }
+}
