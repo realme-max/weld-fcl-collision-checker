@@ -1,5 +1,7 @@
 #pragma once
 
+#include "config_types.h"
+
 #include <fcl/fcl.h>
 
 #include <memory>
@@ -10,6 +12,7 @@ struct MeshLoadResult {
     std::size_t vertex_count{0};
     std::size_t triangle_count{0};
     std::string loader_name;
+    BBox3D local_bbox;
 };
 
 class MeshLoader {

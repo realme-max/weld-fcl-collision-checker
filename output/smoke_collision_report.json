@@ -1,13 +1,138 @@
 {
+    "diagnostics": {
+        "scene_objects": [
+            {
+                "enabled": true,
+                "local_bbox": {
+                    "center": [
+                        0.0,
+                        0.0,
+                        0.0
+                    ],
+                    "diagonal": 91.6515138991168,
+                    "extent": [
+                        20.0,
+                        80.0,
+                        40.0
+                    ],
+                    "max": [
+                        10.0,
+                        40.0,
+                        20.0
+                    ],
+                    "min": [
+                        -10.0,
+                        -40.0,
+                        -20.0
+                    ]
+                },
+                "mesh_loader": "",
+                "mesh_path": "",
+                "name": "workpiece_box",
+                "pose": {
+                    "rx": 0.0,
+                    "ry": 0.0,
+                    "rz": 0.0,
+                    "x": 80.0,
+                    "y": 0.0,
+                    "z": 40.0
+                },
+                "scale": 1.0,
+                "triangles_count": 0,
+                "type": "box",
+                "unit": "mm",
+                "vertices_count": 0,
+                "world_bbox": {
+                    "center": [
+                        80.0,
+                        0.0,
+                        40.0
+                    ],
+                    "diagonal": 91.6515138991168,
+                    "extent": [
+                        20.0,
+                        80.0,
+                        40.0
+                    ],
+                    "max": [
+                        90.0,
+                        40.0,
+                        60.0
+                    ],
+                    "min": [
+                        70.0,
+                        -40.0,
+                        20.0
+                    ]
+                }
+            }
+        ],
+        "tool": {
+            "approx_bbox_extent": [
+                16.0,
+                16.0,
+                120.0
+            ],
+            "length": 120.0,
+            "name": "welding_torch",
+            "radius": 8.0,
+            "tcp_offset": [
+                0.0,
+                0.0,
+                -60.0
+            ],
+            "type": "cylinder"
+        },
+        "trajectory": {
+            "bbox": {
+                "center": [
+                    60.0,
+                    0.0,
+                    100.0
+                ],
+                "diagonal": 40.0,
+                "extent": [
+                    40.0,
+                    0.0,
+                    0.0
+                ],
+                "max": [
+                    80.0,
+                    0.0,
+                    100.0
+                ],
+                "min": [
+                    40.0,
+                    0.0,
+                    100.0
+                ]
+            },
+            "end_position": [
+                80.0,
+                0.0,
+                100.0
+            ],
+            "estimated_path_length": 40.0,
+            "point_count": 2,
+            "start_position": [
+                40.0,
+                0.0,
+                100.0
+            ]
+        },
+        "warnings": []
+    },
     "first_collision_index": 1,
     "global_min_distance": 22.000000000003045,
     "metadata": {
-        "mesh_loader": "builtin_ascii_fallback",
+        "diagnostics_supported": true,
+        "inspect_scene_supported": true,
+        "mesh_loader": "assimp",
         "mesh_supported": true,
         "primitive_only": false,
         "project": "weld_fcl_project",
         "scene_config": "config/samples/collision/scene_objects.json",
-        "step": "Step 5",
+        "step": "Step 6",
         "supported_mesh_formats": [
             "stl",
             "obj"

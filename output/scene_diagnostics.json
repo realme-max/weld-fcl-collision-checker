@@ -1,0 +1,205 @@
+{
+    "metadata": {
+        "diagnostics_supported": true,
+        "inspect_scene_supported": true,
+        "mesh_loader": "assimp",
+        "mesh_supported": true,
+        "mode": "inspect-scene",
+        "primitive_only": false,
+        "project": "weld_fcl_project",
+        "scene_config": "config/samples/mesh/scene_objects.json",
+        "step": "Step 6",
+        "supported_mesh_formats": [
+            "stl",
+            "obj"
+        ],
+        "tool_config": "config/samples/mesh/tool_model.json",
+        "trajectory_config": "config/samples/mesh/trajectory.json"
+    },
+    "scene_objects": [
+        {
+            "enabled": true,
+            "local_bbox": {
+                "center": [
+                    80.0,
+                    0.0,
+                    40.0
+                ],
+                "diagonal": 48.98979485566356,
+                "extent": [
+                    20.0,
+                    20.0,
+                    40.0
+                ],
+                "max": [
+                    90.0,
+                    10.0,
+                    60.0
+                ],
+                "min": [
+                    70.0,
+                    -10.0,
+                    20.0
+                ]
+            },
+            "mesh_loader": "assimp",
+            "mesh_path": "models/sample_workpiece.stl",
+            "name": "workpiece_mesh",
+            "pose": {
+                "rx": 0.0,
+                "ry": 0.0,
+                "rz": 0.0,
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "scale": 1.0,
+            "triangles_count": 12,
+            "type": "mesh",
+            "unit": "mm",
+            "vertices_count": 24,
+            "world_bbox": {
+                "center": [
+                    80.0,
+                    0.0,
+                    40.0
+                ],
+                "diagonal": 48.98979485566356,
+                "extent": [
+                    20.0,
+                    20.0,
+                    40.0
+                ],
+                "max": [
+                    90.0,
+                    10.0,
+                    60.0
+                ],
+                "min": [
+                    70.0,
+                    -10.0,
+                    20.0
+                ]
+            }
+        },
+        {
+            "enabled": true,
+            "local_bbox": {
+                "center": [
+                    0.0,
+                    0.0,
+                    0.0
+                ],
+                "diagonal": 34.64101615137755,
+                "extent": [
+                    20.0,
+                    20.0,
+                    20.0
+                ],
+                "max": [
+                    10.0,
+                    10.0,
+                    10.0
+                ],
+                "min": [
+                    -10.0,
+                    -10.0,
+                    -10.0
+                ]
+            },
+            "mesh_loader": "",
+            "mesh_path": "",
+            "name": "reference_sphere",
+            "pose": {
+                "rx": 0.0,
+                "ry": 0.0,
+                "rz": 0.0,
+                "x": 180.0,
+                "y": 60.0,
+                "z": 40.0
+            },
+            "scale": 1.0,
+            "triangles_count": 0,
+            "type": "sphere",
+            "unit": "mm",
+            "vertices_count": 0,
+            "world_bbox": {
+                "center": [
+                    180.0,
+                    60.0,
+                    40.0
+                ],
+                "diagonal": 34.64101615137755,
+                "extent": [
+                    20.0,
+                    20.0,
+                    20.0
+                ],
+                "max": [
+                    190.0,
+                    70.0,
+                    50.0
+                ],
+                "min": [
+                    170.0,
+                    50.0,
+                    30.0
+                ]
+            }
+        }
+    ],
+    "tool": {
+        "approx_bbox_extent": [
+            16.0,
+            16.0,
+            120.0
+        ],
+        "length": 120.0,
+        "name": "welding_torch",
+        "radius": 8.0,
+        "tcp_offset": [
+            0.0,
+            0.0,
+            -60.0
+        ],
+        "type": "cylinder"
+    },
+    "trajectory": {
+        "bbox": {
+            "center": [
+                50.0,
+                0.0,
+                100.0
+            ],
+            "diagonal": 60.0,
+            "extent": [
+                60.0,
+                0.0,
+                0.0
+            ],
+            "max": [
+                80.0,
+                0.0,
+                100.0
+            ],
+            "min": [
+                20.0,
+                0.0,
+                100.0
+            ]
+        },
+        "end_position": [
+            80.0,
+            0.0,
+            100.0
+        ],
+        "estimated_path_length": 60.0,
+        "point_count": 2,
+        "start_position": [
+            20.0,
+            0.0,
+            100.0
+        ]
+    },
+    "warnings": []
+}

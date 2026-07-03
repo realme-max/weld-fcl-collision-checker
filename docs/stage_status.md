@@ -3,8 +3,8 @@
 ## 项目信息
 
 - 项目名称：`weld_fcl_project`
-- 当前阶段：Step 5 - CAD mesh / STL / OBJ support
-- 当前目标：将 `scene_objects.json` 中的 `type="mesh"` 从预留字段升级为可参与 FCL 碰撞/距离检测的 mesh 障碍物。
+- 当前阶段：Step 6 - Coordinate / Unit / Mesh Diagnostics
+- 当前目标：在 STL/OBJ mesh 支持基础上增加 bbox、单位、scale、坐标系和 inspect-scene 诊断能力。
 
 ## 阶段列表
 
@@ -14,32 +14,23 @@
 | Step 2 | DONE | `FclCollisionChecker` 封装；保留 `checkCylinderBox()`。 | `cmake -S . -B build_step2 -DCMAKE_PREFIX_PATH="E:\weld_fcl_project\deps\install"`；`cmake --build build_step2 --config Release`；`.\build_step2\Release\fcl_step2_demo.exe` |
 | Step 3 | DONE | JSON 配置读取；trajectory 逐点检测；输出 `collision_report.json`。 | `cmake -S . -B build_step3 -DCMAKE_PREFIX_PATH="E:\weld_fcl_project\deps\install"`；`cmake --build build_step3 --config Release`；`.\build_step3\Release\fcl_step3_demo.exe` |
 | Step 4 | DONE | CLI 参数、配置校验、多样例配置、smoke test、metadata report。 | `cmake -S . -B build_step4 -DCMAKE_PREFIX_PATH="E:\weld_fcl_project\deps\install"`；`cmake --build build_step4 --config Release`；`powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\run_step4_smoke.ps1` |
-| Step 5 | DONE | STL/OBJ mesh 障碍物；MeshLoader；FCL BVHModel；primitive + mesh 混合检测；mesh smoke test；vcpkg Assimp loader 验证。 | `cmake -S . -B build_step5 -DCMAKE_PREFIX_PATH="E:\weld_fcl_project\deps\install"`；`cmake --build build_step5 --config Release`；`.\build_step5\Release\fcl_step5_demo.exe`；`powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\run_step5_smoke.ps1`；`cmake -S . -B build_step5_vcpkg -DCMAKE_TOOLCHAIN_FILE="C:\Users\wlj\vcpkg\scripts\buildsystems\vcpkg.cmake" -DCMAKE_PREFIX_PATH="E:\weld_fcl_project\deps\install"` |
-| Step 6 | TODO | 坐标系/单位一致性、CAD mesh 位姿校验、scale 检查、bounding box 摘要、主流程对接。 | 待定 |
+| Step 5 | DONE | STL/OBJ mesh 障碍物；MeshLoader；FCL BVHModel；primitive + mesh 混合检测；vcpkg Assimp loader 验证。 | `cmake -S . -B build_step5_vcpkg -DCMAKE_TOOLCHAIN_FILE="C:\Users\wlj\vcpkg\scripts\buildsystems\vcpkg.cmake" -DCMAKE_PREFIX_PATH="E:\weld_fcl_project\deps\install"`；`cmake --build build_step5_vcpkg --config Release`；`.\build_step5_vcpkg\Release\fcl_step5_demo.exe --tool config/samples/mesh/tool_model.json --trajectory config/samples/mesh/trajectory.json --scene config/samples/mesh/scene_objects.json --output output/smoke_mesh_assimp_report.json --verbose` |
+| Step 6 | DONE | bbox diagnostics；tool/trajectory/scene object diagnostics；unit/scale/coordinate warnings；`--inspect-scene`；`scene_diagnostics.json`；collision report diagnostics 字段。 | `cmake -S . -B build_step6 -DCMAKE_TOOLCHAIN_FILE="C:\Users\wlj\vcpkg\scripts\buildsystems\vcpkg.cmake" -DCMAKE_PREFIX_PATH="E:\weld_fcl_project\deps\install"`；`cmake --build build_step6 --config Release`；`.\build_step6\Release\fcl_step6_demo.exe --verbose`；`powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\run_step6_smoke.ps1` |
+| Step 7 | TODO | Qt/C++ 主项目接入，或真实 CAD 场景验证与坐标系对齐样例。 | 待定 |
 
-## Step 5 输出文件
+## Step 6 输出文件
 
 - 默认报告：`output/collision_report.json`
-- Mesh smoke 报告：`output/smoke_mesh_report.json`
-- vcpkg Assimp 验证报告：`output/smoke_mesh_assimp_report.json`
+- 场景诊断报告：`output/scene_diagnostics.json`
+- Step 6 mesh smoke 报告：`output/smoke_mesh_step6_report.json`
 - Primitive smoke 报告：`output/smoke_safe_report.json`、`output/smoke_warning_report.json`、`output/smoke_collision_report.json`
-
-## Step 5 vcpkg Assimp 验证
-
-- vcpkg 路径：`C:\Users\wlj\vcpkg`
-- CMake toolchain：`C:\Users\wlj\vcpkg\scripts\buildsystems\vcpkg.cmake`
-- 验证构建目录：`build_step5_vcpkg`
-- 验证输出：`loader=assimp`
-- 输出报告：`output/smoke_mesh_assimp_report.json`
 
 ## 下一步计划
 
-Step 6 计划：
+Step 7 计划：
 
-- 增加 mesh bounding box 摘要。
-- 检查 mm / m scale 配置风险。
-- 增强 CAD mesh 位姿和坐标系校验。
-- 为焊接主流程集成整理接口。
+- Qt / C++ 主项目接入；或
+- 真实 CAD 场景验证与坐标系对齐样例。
 
 ## 维护规则
 

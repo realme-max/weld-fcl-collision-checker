@@ -31,6 +31,7 @@ set(WELD_FCL_DEMO_SOURCES
     src/main.cpp
     src/cli_options.cpp
     src/config_validator.cpp
+    src/diagnostics.cpp
     src/collision_checker.cpp
     src/json_io.cpp
     src/mesh_loader.cpp
@@ -91,3 +92,4 @@ endfunction()
 
 configure_weld_fcl_demo(fcl_step5_demo)
 configure_weld_fcl_demo(fcl_step4_demo)
+configure_weld_fcl_demo(fcl_step6_demo)

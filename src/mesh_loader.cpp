@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <cctype>
+#include <cmath>
 #include <filesystem>
 #include <fstream>
 #include <sstream>
@@ -58,6 +59,41 @@ std::shared_ptr<fcl::CollisionGeometry<S>> buildBvhModel(const RawMesh& mesh, co
     model->addSubModel(mesh.vertices, mesh.triangles);
     model->endModel();
     return model;
+}
+
+BBox3D computeLocalBBox(const RawMesh& mesh) {
+    if (mesh.vertices.empty()) {
+        return {};
+    }
+
+    BBox3D bbox;
+    bbox.min = {mesh.vertices[0].x(), mesh.vertices[0].y(), mesh.vertices[0].z()};
+    bbox.max = bbox.min;
+
+    for (const auto& vertex : mesh.vertices) {
+        bbox.min[0] = std::min(bbox.min[0], vertex.x());
+        bbox.min[1] = std::min(bbox.min[1], vertex.y());
+        bbox.min[2] = std::min(bbox.min[2], vertex.z());
+        bbox.max[0] = std::max(bbox.max[0], vertex.x());
+        bbox.max[1] = std::max(bbox.max[1], vertex.y());
+        bbox.max[2] = std::max(bbox.max[2], vertex.z());
+    }
+
+    bbox.extent = {
+        bbox.max[0] - bbox.min[0],
+        bbox.max[1] - bbox.min[1],
+        bbox.max[2] - bbox.min[2],
+    };
+    bbox.center = {
+        (bbox.min[0] + bbox.max[0]) * 0.5,
+        (bbox.min[1] + bbox.max[1]) * 0.5,
+        (bbox.min[2] + bbox.max[2]) * 0.5,
+    };
+    bbox.diagonal = std::sqrt(
+        bbox.extent[0] * bbox.extent[0] +
+        bbox.extent[1] * bbox.extent[1] +
+        bbox.extent[2] * bbox.extent[2]);
+    return bbox;
 }
 
 #ifdef WELD_FCL_HAS_ASSIMP
@@ -218,6 +254,7 @@ MeshLoadResult MeshLoader::loadMeshAsFclGeometry(const std::string& mesh_path, d
     result.vertex_count = mesh.vertices.size();
     result.triangle_count = mesh.triangles.size();
     result.loader_name = loader_name;
+    result.local_bbox = computeLocalBBox(mesh);
     result.geometry = buildBvhModel(mesh, mesh_path);
     return result;
 }

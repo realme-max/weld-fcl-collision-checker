@@ -128,6 +128,95 @@ json vectorToJsonArray(const std::vector<double>& values) {
     return array;
 }
 
+json bboxToJson(const BBox3D& bbox) {
+    return {
+        {"min", vectorToJsonArray(bbox.min)},
+        {"max", vectorToJsonArray(bbox.max)},
+        {"extent", vectorToJsonArray(bbox.extent)},
+        {"center", vectorToJsonArray(bbox.center)},
+        {"diagonal", bbox.diagonal},
+    };
+}
+
+json poseToJson(const Pose6D& pose) {
+    return {
+        {"x", pose.x},
+        {"y", pose.y},
+        {"z", pose.z},
+        {"rx", pose.rx},
+        {"ry", pose.ry},
+        {"rz", pose.rz},
+    };
+}
+
+json diagnosticsToJson(const SceneDiagnostics& diagnostics) {
+    json data;
+    data["tool"] = {
+        {"name", diagnostics.tool.name},
+        {"type", diagnostics.tool.type},
+        {"radius", diagnostics.tool.radius},
+        {"length", diagnostics.tool.length},
+        {"tcp_offset", vectorToJsonArray(diagnostics.tool.tcp_offset)},
+        {"approx_bbox_extent", vectorToJsonArray(diagnostics.tool.approx_bbox_extent)},
+    };
+    data["trajectory"] = {
+        {"point_count", diagnostics.trajectory.point_count},
+        {"start_position", vectorToJsonArray(diagnostics.trajectory.start_position)},
+        {"end_position", vectorToJsonArray(diagnostics.trajectory.end_position)},
+        {"bbox", bboxToJson(diagnostics.trajectory.bbox)},
+        {"estimated_path_length", diagnostics.trajectory.estimated_path_length},
+    };
+
+    data["scene_objects"] = json::array();
+    for (const auto& object : diagnostics.scene_objects) {
+        data["scene_objects"].push_back({
+            {"name", object.name},
+            {"type", object.type},
+            {"enabled", object.enabled},
+            {"mesh_path", object.mesh_path},
+            {"mesh_loader", object.mesh_loader},
+            {"vertices_count", object.vertices_count},
+            {"triangles_count", object.triangles_count},
+            {"unit", object.unit},
+            {"scale", object.scale},
+            {"pose", poseToJson(object.pose)},
+            {"local_bbox", bboxToJson(object.local_bbox)},
+            {"world_bbox", bboxToJson(object.world_bbox)},
+        });
+    }
+
+    data["warnings"] = json::array();
+    for (const auto& warning : diagnostics.warnings) {
+        data["warnings"].push_back({
+            {"level", warning.level},
+            {"category", warning.category},
+            {"object_name", warning.object_name},
+            {"message", warning.message},
+        });
+    }
+    return data;
+}
+
+json metadataToJson(const ReportMetadata& metadata, const std::string& mode = "") {
+    json data = {
+        {"project", metadata.project},
+        {"step", metadata.step},
+        {"tool_config", metadata.tool_config},
+        {"trajectory_config", metadata.trajectory_config},
+        {"scene_config", metadata.scene_config},
+        {"primitive_only", metadata.primitive_only},
+        {"mesh_supported", metadata.mesh_supported},
+        {"mesh_loader", metadata.mesh_loader},
+        {"supported_mesh_formats", metadata.supported_mesh_formats},
+        {"diagnostics_supported", metadata.diagnostics_supported},
+        {"inspect_scene_supported", metadata.inspect_scene_supported},
+    };
+    if (!mode.empty()) {
+        data["mode"] = mode;
+    }
+    return data;
+}
+
 }  // namespace
 
 ToolModelConfig readToolModelConfig(const std::string& path) {
@@ -223,17 +312,8 @@ std::vector<SceneObjectConfig> readSceneObjects(const std::string& path) {
 
 void writeCollisionReport(const std::string& path, const CollisionReport& report) {
     json data;
-    data["metadata"] = {
-        {"project", report.metadata.project},
-        {"step", report.metadata.step},
-        {"tool_config", report.metadata.tool_config},
-        {"trajectory_config", report.metadata.trajectory_config},
-        {"scene_config", report.metadata.scene_config},
-        {"primitive_only", report.metadata.primitive_only},
-        {"mesh_supported", report.metadata.mesh_supported},
-        {"mesh_loader", report.metadata.mesh_loader},
-        {"supported_mesh_formats", report.metadata.supported_mesh_formats},
-    };
+    data["metadata"] = metadataToJson(report.metadata);
+    data["diagnostics"] = diagnosticsToJson(report.diagnostics);
     data["safe"] = report.safe;
     data["safety_margin"] = report.safety_margin;
     data["global_min_distance"] = report.global_min_distance;
@@ -266,6 +346,26 @@ void writeCollisionReport(const std::string& path, const CollisionReport& report
     std::ofstream output(path);
     if (!output) {
         throw std::runtime_error("Cannot write collision report: " + path);
+    }
+    output << data.dump(4) << '\n';
+}
+
+void writeSceneDiagnostics(
+    const std::string& path,
+    const SceneDiagnostics& diagnostics,
+    const ReportMetadata& metadata,
+    const std::string& mode) {
+    json data = diagnosticsToJson(diagnostics);
+    data["metadata"] = metadataToJson(metadata, mode);
+
+    const std::filesystem::path output_path(path);
+    if (output_path.has_parent_path()) {
+        std::filesystem::create_directories(output_path.parent_path());
+    }
+
+    std::ofstream output(path);
+    if (!output) {
+        throw std::runtime_error("Cannot write scene diagnostics: " + path);
     }
     output << data.dump(4) << '\n';
 }

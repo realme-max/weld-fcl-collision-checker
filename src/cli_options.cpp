@@ -35,6 +35,8 @@ CliOptions parseCliOptions(int argc, char** argv) {
             options.help = true;
         } else if (arg == "--verbose") {
             options.verbose = true;
+        } else if (arg == "--inspect-scene") {
+            options.inspect_scene = true;
         } else if (arg == "--tool") {
             options.tool_path = requireValue(i, argc, argv, arg);
         } else if (arg == "--trajectory") {
@@ -43,6 +45,8 @@ CliOptions parseCliOptions(int argc, char** argv) {
             options.scene_path = requireValue(i, argc, argv, arg);
         } else if (arg == "--output") {
             options.output_path = requireValue(i, argc, argv, arg);
+        } else if (arg == "--diagnostics-output") {
+            options.diagnostics_output_path = requireValue(i, argc, argv, arg);
         } else if (arg == "--safety-margin") {
             options.safety_margin = parseDouble(requireValue(i, argc, argv, arg), arg);
         } else {
@@ -58,7 +62,7 @@ CliOptions parseCliOptions(int argc, char** argv) {
 }
 
 void printCliHelp(const char* program) {
-    std::cout << "Step 5 primitive + mesh trajectory collision checker\n\n"
+    std::cout << "Step 6 coordinate / unit / mesh diagnostics checker\n\n"
               << "Usage:\n"
               << "  " << program << " [options]\n\n"
               << "Options:\n"
@@ -67,6 +71,8 @@ void printCliHelp(const char* program) {
               << "  --scene <path>            Scene objects JSON. Default: config/scene_objects.json\n"
               << "  --safety-margin <double>  Warning threshold, must be >= 0. Default: 5.0\n"
               << "  --output <path>           Collision report JSON. Default: output/collision_report.json\n"
+              << "  --inspect-scene           Generate scene diagnostics without running full collision report.\n"
+              << "  --diagnostics-output <path> Scene diagnostics JSON. Default: output/scene_diagnostics.json\n"
               << "  --verbose                 Print per-point result summaries.\n"
               << "  --help                    Show this help message.\n";
 }

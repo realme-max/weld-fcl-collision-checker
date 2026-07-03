@@ -1,6 +1,7 @@
 #include "cli_options.h"
 #include "collision_checker.h"
 #include "config_validator.h"
+#include "diagnostics.h"
 #include "json_io.h"
 
 #include <exception>
@@ -31,6 +32,19 @@ void printVerboseResults(const CollisionReport& report) {
     }
 }
 
+ReportMetadata makeMetadata(const CliOptions& options) {
+    ReportMetadata metadata;
+    metadata.step = "Step 6";
+    metadata.tool_config = options.tool_path;
+    metadata.trajectory_config = options.trajectory_path;
+    metadata.scene_config = options.scene_path;
+    metadata.primitive_only = false;
+    metadata.mesh_supported = true;
+    metadata.diagnostics_supported = true;
+    metadata.inspect_scene_supported = true;
+    return metadata;
+}
+
 }  // namespace
 
 int main(int argc, char** argv) {
@@ -43,18 +57,34 @@ int main(int argc, char** argv) {
             return 0;
         }
 
-        std::cout << "Step 5: primitive + mesh trajectory collision checker\n";
+        std::cout << "Step 6: coordinate / unit / mesh diagnostics\n";
 
         const auto tool_model = readToolModelConfig(options.tool_path);
         const auto trajectory = readTrajectory(options.trajectory_path);
         const auto scene_objects = readSceneObjects(options.scene_path);
         validateRuntimeConfig(tool_model, trajectory, scene_objects, options.safety_margin);
+        auto metadata = makeMetadata(options);
+
+        auto diagnostics = buildSceneDiagnostics(tool_model, trajectory, scene_objects, options.verbose);
+        if (!diagnostics.scene_objects.empty()) {
+            for (const auto& object : diagnostics.scene_objects) {
+                if (!object.mesh_loader.empty()) {
+                    metadata.mesh_loader = object.mesh_loader;
+                    break;
+                }
+            }
+        }
+
+        if (options.inspect_scene) {
+            writeSceneDiagnostics(options.diagnostics_output_path, diagnostics, metadata, "inspect-scene");
+            std::cout << "scene diagnostics written to " << options.diagnostics_output_path << '\n';
+            return 0;
+        }
 
         const FclCollisionChecker checker;
         auto report = checker.checkTrajectory(tool_model, trajectory, scene_objects, options.safety_margin, options.verbose);
-        report.metadata.tool_config = options.tool_path;
-        report.metadata.trajectory_config = options.trajectory_path;
-        report.metadata.scene_config = options.scene_path;
+        report.metadata = metadata;
+        report.diagnostics = diagnostics;
 
         writeCollisionReport(options.output_path, report);
 
